@@ -15,7 +15,8 @@ import '@/styles/responsive.css'
 import Layout from '@/components/_App/Layout'
 
 export default function App({ Component, pageProps }) {
-    
+    if (Component.referenceArea) return <Component {...pageProps} />;
+
     return (
         <>
                 <Layout>
@@ -24,3 +25,4 @@ export default function App({ Component, pageProps }) {
         </>
     )
 }
+
