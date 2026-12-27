@@ -1,5 +1,7 @@
 import Head from 'next/head';
 
+const diagramColors = { client: ['#e9f3fb','#47769d'], auth: ['#f0ebf8','#7657a5'], api: ['#e5f2f2','#167981'], service: ['#e5eef3','#4a6c83'], data: ['#edf5e9','#57804e'], external: ['#fff2df','#a77531'] };
+
 export default function Reference({ authenticated, documents, document, next, failed }) {
   return (
     <>
@@ -53,6 +55,27 @@ export default function Reference({ authenticated, documents, document, next, fa
                 <section key={i} id={section.id || ('section-' + i)} className="section">
                   <h2>{section.heading}</h2>
                   {(section.paragraphs || []).map((p, j) => <p key={j}>{p}</p>)}
+                  {section.diagram && <figure className="diagram">
+                    <figcaption><strong>{section.diagram.title}</strong><p>{section.diagram.description}</p></figcaption>
+                    <div className="diagram-scroll" tabIndex={0} aria-label="Scrollable architecture diagram">
+                      <svg className="diagram-svg" viewBox={'0 0 ' + section.diagram.width + ' ' + section.diagram.height} role="img" aria-label={section.diagram.title + '. ' + section.diagram.description} xmlns="http://www.w3.org/2000/svg">
+                        <title>{section.diagram.title}</title>
+                        <desc>{section.diagram.description}</desc>
+                        <defs><marker id={'diagram-arrow-' + section.id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="#527185"/></marker></defs>
+                        {section.diagram.edges.map((edge, k) => {
+                          const points = edge.points.map(pair => pair.join(',')).join(' ');
+                          const segments = edge.points.slice(1).map((end, l) => ({ a: edge.points[l], b: end, length: Math.abs(end[0] - edge.points[l][0]) + Math.abs(end[1] - edge.points[l][1]) }));
+                          const labelSegment = segments.filter(seg => seg.a[1] === seg.b[1] && seg.length >= 90).sort((a, b) => b.length - a.length)[0];
+                          return <g key={k}><polyline points={points} stroke="#527185" strokeWidth="1.8" strokeLinejoin="round" fill="none" markerEnd={'url(#diagram-arrow-' + section.id + ')'}/>{edge.label && labelSegment && <text x={(labelSegment.a[0] + labelSegment.b[0])/2} y={labelSegment.a[1]-7} textAnchor="middle" fontSize="11" fontWeight="600" fill="#365569" stroke="#fff" strokeWidth="3.5" paintOrder="stroke">{edge.label}</text>}</g>;
+                        })}
+                        {section.diagram.nodes.map(node => {
+                          const colors = diagramColors[node.kind] || diagramColors.service;
+                          return <g key={node.id}><rect x={node.x} y={node.y} width={node.w} height={node.h} rx="9" fill={colors[0]} stroke={colors[1]} strokeWidth="1.5"/><rect x={node.x + 2} y={node.y + 8} width="3" height={node.h - 16} rx="1.5" fill={colors[1]}/>{node.lines.map((line,k) => <text key={k} x={node.x + node.w/2} y={node.y + node.h/2 - (node.lines.length - 1)*9 + k*18 + 5} textAnchor="middle" fontSize={k===0?14:12} fontWeight={k===0?700:400} fill={k===0?'#183446':'#3b5969'}>{line}</text>)}</g>;
+                        })}
+                      </svg>
+                    </div>
+                    <div className="diagram-legend">{[['client','Web / client'],['auth','Identity / config'],['api','API'],['service','Compute / Lambda'],['data','Data / storage'],['external','External / exception']].map(([key,label]) => <span key={key}><i style={{background:diagramColors[key][0],borderColor:diagramColors[key][1]}}/>{label}</span>)}</div>
+                  </figure>}
                   {section.flow && <ol className="architecture">{section.flow.map(([name, detail], j) => <li key={j}><strong>{name}</strong><span>{detail}</span></li>)}</ol>}
                   {section.rows && <dl className="facts">{section.rows.map(([name, detail], j) => <div key={j}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>}
                   {section.code && <pre><code>{section.code}</code></pre>}
@@ -102,6 +125,7 @@ export default function Reference({ authenticated, documents, document, next, fa
         .back{display:inline-block;margin-bottom:22px;font-size:14px}.article{min-width:0;max-width:900px;overflow-wrap:anywhere}.contents{display:flex;flex-direction:column;align-items:stretch;gap:3px}.contents strong{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#65788a;margin:0 10px 10px}.contents a{display:block;font-size:14px;line-height:1.4;text-decoration:none;border-radius:6px;padding:7px 10px}.contents a:hover,.contents a:focus-visible{background:#e1efef;color:#084d52}
         .mobile-back,.mobile-contents{display:none}
         .facts{margin:20px 0;background:#fff;border:1px solid #dce4eb;border-radius:9px;overflow:hidden}.facts div{display:grid;grid-template-columns:minmax(125px,30%) minmax(0,1fr);gap:16px;padding:12px 16px;border-bottom:1px solid #dce4eb}.facts div:last-child{border-bottom:0}.facts dt{font-weight:700;font-size:14px;color:#263d4d}.facts dd{margin:0;font-size:14px;line-height:1.6;color:#46596b}
+        .diagram{margin:22px 0 26px;padding:18px;background:#fff;border:1px solid #dce4eb;border-radius:10px}.diagram figcaption strong{font-size:16px;color:#1b2937;display:block;margin-bottom:8px}.diagram figcaption p{font-size:14px;line-height:1.55;margin:0 0 14px}.diagram-scroll{overflow-x:auto;padding:4px 0;scrollbar-width:thin}.diagram-scroll:focus-visible{outline:2px solid #187c82;outline-offset:3px}.diagram-svg{display:block;width:100%;min-width:790px;height:auto}.diagram-legend{display:flex;flex-wrap:wrap;gap:9px 16px;margin:15px 0 0;align-items:center}.diagram-legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#46596b}.diagram-legend i{display:inline-block;width:12px;height:12px;border:1px solid;border-radius:3px;flex-shrink:0}@media(max-width:520px){.diagram{padding:12px}.diagram-svg{min-width:790px}}
         .architecture{list-style:none;padding:0;display:flex;flex-direction:column;max-width:560px;margin:22px 0;gap:20px}.architecture li{position:relative;padding:14px 18px;border:1px solid #b9d9d9;border-left:4px solid #0b6d73;border-radius:8px;background:#fff}.architecture li:not(:last-child):after{content:'↓';position:absolute;left:24px;bottom:-23px;color:#0b6d73;font-size:17px;font-weight:700}.architecture strong,.architecture span{display:block}.architecture span{font-size:14px;line-height:1.5;color:#46596b;margin-top:4px}
         @media(max-width:780px){.article-layout{display:block;margin:30px auto}.sidebar{display:none}.mobile-back,.mobile-contents{display:block}.mobile-contents{padding:15px 18px;background:#fff;border:1px solid #dce4eb;border-radius:9px;margin:20px 0}.mobile-contents summary{font-weight:700;color:#0b6d73;cursor:pointer}.mobile-contents .contents{margin-top:12px}.facts div{grid-template-columns:1fr;gap:5px}}
         .section{border-top:1px solid #dce4eb;padding-top:25px;margin:25px 0;scroll-margin-top:20px}.resource{display:block;margin:9px 0}
