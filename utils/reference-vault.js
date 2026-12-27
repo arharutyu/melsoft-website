@@ -36,7 +36,7 @@ function sessionCookie(token) {
 function privateHeaders(res) {
   res.setHeader('Cache-Control', 'private, no-store, max-age=0, must-revalidate');
   res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
-  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Referrer-Policy', 'same-origin');
 }
 
 function referencePath(value) {
