@@ -24,7 +24,7 @@ function readDocuments(token) {
 
 async function unlock(password) {
   if (typeof password !== 'string' || password.length < 16 || password.length > 128) return null;
-  const key = await derive(password, Buffer.from(vault.salt, 'base64url'), 32);
+  const key = await derive(password, Buffer.from(vault.salt, 'base64url'), 32, { N: 65536, r: 8, p: 1, maxmem: 128 * 1024 * 1024 });
   const token = key.toString('base64url');
   return readDocuments(token) ? token : null;
 }

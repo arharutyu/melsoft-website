@@ -30,24 +30,37 @@ export default function Reference({ authenticated, documents, document, next, fa
             </form>
           </section>
         ) : document ? (
-          <article className="article">
-            <a className="back" href="/reference/">← All reference documents</a>
-            <h1>{document.title}</h1>
-            <p className="intro">{document.description}</p>
-            <p className="date">Updated {document.updated}</p>
-            <nav className="contents" aria-label="On this page">
-              <strong>On this page</strong>
-              {document.sections.map((section, i) => <a key={i} href={'#section-' + i}>{section.heading}</a>)}
-            </nav>
-            {document.sections.map((section, i) => (
-              <section key={i} id={'section-' + i} className="section">
-                <h2>{section.heading}</h2>
-                {(section.paragraphs || []).map((p, j) => <p key={j}>{p}</p>)}
-                {section.code && <pre><code>{section.code}</code></pre>}
-                {(section.links || []).map((link, j) => <a className="resource" key={j} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
-              </section>
-            ))}
-          </article>
+          <div className="article-layout">
+            <aside className="sidebar">
+              <a className="back" href="/reference/">← All reference documents</a>
+              <nav className="contents" aria-label="Table of contents">
+                <strong>On this page</strong>
+                {document.sections.map((section, i) => <a key={i} href={'#' + (section.id || ('section-' + i))}>{section.heading}</a>)}
+              </nav>
+            </aside>
+            <article className="article">
+              <a className="back mobile-back" href="/reference/">← All reference documents</a>
+              <h1>{document.title}</h1>
+              <p className="intro">{document.description}</p>
+              <p className="date">Updated {document.updated}</p>
+              <details className="mobile-contents">
+                <summary>On this page</summary>
+                <nav className="contents" aria-label="Table of contents">
+                  {document.sections.map((section, i) => <a key={i} href={'#' + (section.id || ('section-' + i))}>{section.heading}</a>)}
+                </nav>
+              </details>
+              {document.sections.map((section, i) => (
+                <section key={i} id={section.id || ('section-' + i)} className="section">
+                  <h2>{section.heading}</h2>
+                  {(section.paragraphs || []).map((p, j) => <p key={j}>{p}</p>)}
+                  {section.flow && <ol className="architecture">{section.flow.map(([name, detail], j) => <li key={j}><strong>{name}</strong><span>{detail}</span></li>)}</ol>}
+                  {section.rows && <dl className="facts">{section.rows.map(([name, detail], j) => <div key={j}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>}
+                  {section.code && <pre><code>{section.code}</code></pre>}
+                  {(section.links || []).map((link, j) => <a className="resource" key={j} href={link.url} target="_blank" rel="noopener noreferrer">{link.label} ↗</a>)}
+                </section>
+              ))}
+            </article>
+          </div>
         ) : (
           <section className="index">
             <h1>Reference library</h1>
@@ -66,10 +79,10 @@ export default function Reference({ authenticated, documents, document, next, fa
       </main>
       <style jsx>{`
         .reference{min-height:100vh;background:#f6f8fb;color:#1b2937;font-family:Arial,Helvetica,sans-serif;padding:0 24px 24px}
-        .top{max-width:1000px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce4eb;padding:22px 0;gap:16px}
+        .top{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce4eb;padding:22px 0;gap:16px}
         .brand{display:flex;align-items:baseline;gap:12px;text-decoration:none;color:#1b2937}
         .brand span{font-size:24px;font-weight:800;letter-spacing:-.8px}.brand small{font-size:14px;color:#526476;font-weight:600}
-        .login,.index,.article{margin:50px auto;max-width:900px}.login{max-width:430px;background:white;border:1px solid #dce4eb;border-radius:14px;padding:32px;box-shadow:0 12px 40px rgba(26,45,64,.06)}
+        .login,.index{margin:50px auto;max-width:900px}.login{max-width:430px;background:white;border:1px solid #dce4eb;border-radius:14px;padding:32px;box-shadow:0 12px 40px rgba(26,45,64,.06)}
         h1{font-size:clamp(27px,4vw,40px);line-height:1.15;letter-spacing:-.9px;color:#1b2937;margin:0 0 14px;font-weight:750}
         h2{font-size:22px;line-height:1.35;color:#1b2937;font-weight:700;margin:0 0 12px}
         p{font-size:16px;line-height:1.7;color:#46596b;margin:0 0 16px}
@@ -84,10 +97,16 @@ export default function Reference({ authenticated, documents, document, next, fa
         .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:18px;margin-top:30px}
         .doc{display:block;background:#fff;border:1px solid #dce4eb;border-radius:12px;padding:25px;text-decoration:none;transition:border-color .15s}
         .doc:hover{border-color:#0b6d73}.doc span,.resource,.back,.contents a{color:#0b6d73;font-weight:600}
-        .back{display:inline-block;margin-bottom:24px}.article{max-width:820px}.contents{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px;background:white;border:1px solid #dce4eb;border-radius:10px;margin:27px 0 36px}
+        .article-layout{max-width:1200px;margin:40px auto;display:grid;grid-template-columns:265px minmax(0,1fr);gap:42px;align-items:start}
+        .sidebar{position:sticky;top:20px;max-height:calc(100vh - 40px);overflow-y:auto;padding:0 16px 18px 0;border-right:1px solid #dce4eb;scrollbar-width:thin}
+        .back{display:inline-block;margin-bottom:22px;font-size:14px}.article{min-width:0;max-width:900px;overflow-wrap:anywhere}.contents{display:flex;flex-direction:column;align-items:stretch;gap:3px}.contents strong{font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:#65788a;margin:0 10px 10px}.contents a{display:block;font-size:14px;line-height:1.4;text-decoration:none;border-radius:6px;padding:7px 10px}.contents a:hover,.contents a:focus-visible{background:#e1efef;color:#084d52}
+        .mobile-back,.mobile-contents{display:none}
+        .facts{margin:20px 0;background:#fff;border:1px solid #dce4eb;border-radius:9px;overflow:hidden}.facts div{display:grid;grid-template-columns:minmax(125px,30%) minmax(0,1fr);gap:16px;padding:12px 16px;border-bottom:1px solid #dce4eb}.facts div:last-child{border-bottom:0}.facts dt{font-weight:700;font-size:14px;color:#263d4d}.facts dd{margin:0;font-size:14px;line-height:1.6;color:#46596b}
+        .architecture{list-style:none;padding:0;display:flex;flex-direction:column;max-width:560px;margin:22px 0;gap:20px}.architecture li{position:relative;padding:14px 18px;border:1px solid #b9d9d9;border-left:4px solid #0b6d73;border-radius:8px;background:#fff}.architecture li:not(:last-child):after{content:'↓';position:absolute;left:24px;bottom:-23px;color:#0b6d73;font-size:17px;font-weight:700}.architecture strong,.architecture span{display:block}.architecture span{font-size:14px;line-height:1.5;color:#46596b;margin-top:4px}
+        @media(max-width:780px){.article-layout{display:block;margin:30px auto}.sidebar{display:none}.mobile-back,.mobile-contents{display:block}.mobile-contents{padding:15px 18px;background:#fff;border:1px solid #dce4eb;border-radius:9px;margin:20px 0}.mobile-contents summary{font-weight:700;color:#0b6d73;cursor:pointer}.mobile-contents .contents{margin-top:12px}.facts div{grid-template-columns:1fr;gap:5px}}
         .section{border-top:1px solid #dce4eb;padding-top:25px;margin:25px 0;scroll-margin-top:20px}.resource{display:block;margin:9px 0}
         pre{background:#172c3d;color:#e9f3f5;padding:16px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;font-size:14px}.section code{color:inherit;font-family:Consolas,monospace}
-        footer{max-width:1000px;margin:50px auto 0;padding-top:18px;border-top:1px solid #dce4eb;background:transparent;color:#65788a;font-size:13px}
+        footer{max-width:1200px;margin:50px auto 0;padding-top:18px;border-top:1px solid #dce4eb;background:transparent;color:#65788a;font-size:13px}
         @media(max-width:520px){.reference{padding:0 16px 16px}.login{padding:23px;margin:32px auto}.brand{gap:8px}.brand span{font-size:22px}}
       `}</style>
     </>
